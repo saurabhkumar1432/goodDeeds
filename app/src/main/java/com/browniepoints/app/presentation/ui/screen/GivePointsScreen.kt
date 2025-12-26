@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
@@ -198,51 +200,67 @@ private fun GivePointsContent(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Partner profile card
-        PartnerProfileCard(
-            partner = state.connectedPartner!!,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Points selector
-        PointsSelectorCard(
-            selectedPoints = state.selectedPoints,
-            onPointsChange = onPointsChange,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Message input
-        MessageInputCard(
-            message = state.message,
-            onMessageChange = onMessageChange,
-            remainingChars = state.remainingMessageChars,
-            hasError = state.hasValidationError,
-            errorMessage = state.validationError,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Give points button
-        Button(
-            onClick = onGivePoints,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = state.isFormValid && !state.isGivingPoints
+        // Scrollable content
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (state.isGivingPoints) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Giving Points...")
-            } else {
-                Text("Give ${state.selectedPoints} Point${if (state.selectedPoints != 1) "s" else ""}")
+            // Partner profile card
+            PartnerProfileCard(
+                partner = state.connectedPartner!!,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Points selector
+            PointsSelectorCard(
+                selectedPoints = state.selectedPoints,
+                onPointsChange = onPointsChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Message input
+            MessageInputCard(
+                message = state.message,
+                onMessageChange = onMessageChange,
+                remainingChars = state.remainingMessageChars,
+                hasError = state.hasValidationError,
+                errorMessage = state.validationError,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+        }
+
+        // Fixed bottom section
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            // Give points button
+            Button(
+                onClick = onGivePoints,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = state.isFormValid && !state.isGivingPoints
+            ) {
+                if (state.isGivingPoints) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Giving Points...")
+                } else {
+                    Text("Give ${state.selectedPoints} Point${if (state.selectedPoints != 1) "s" else ""}")
+                }
             }
         }
     }

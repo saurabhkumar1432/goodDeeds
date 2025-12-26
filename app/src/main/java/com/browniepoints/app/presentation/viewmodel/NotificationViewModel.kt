@@ -30,6 +30,8 @@ class NotificationViewModel @Inject constructor(
         observeNotifications()
     }
 
+    private var previousNotificationIds = setOf<String>()
+
     /**
      * Observes notifications for the current user
      */
@@ -44,6 +46,20 @@ class NotificationViewModel @Inject constructor(
                             notifications = notifications,
                             isLoading = false
                         )
+                        
+                        // Process new notifications (show overlay, play sound)
+                        val currentNotificationIds = notifications.map { it.id }.toSet()
+                        val newNotificationIds = currentNotificationIds - previousNotificationIds
+                        
+                        newNotificationIds.forEach { newId ->
+                            val newNotification = notifications.find { it.id == newId }
+                            if (newNotification != null && !newNotification.isRead) {
+                                android.util.Log.d("NotificationViewModel", "Processing new notification: ${newNotification.id}")
+                                inAppNotificationManager.processNewNotification(newNotification)
+                            }
+                        }
+                        
+                        previousNotificationIds = currentNotificationIds
                     }
             }
 

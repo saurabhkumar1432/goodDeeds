@@ -162,19 +162,23 @@ service cloud.firestore {
     
     // Notifications collection - users can only access their own notifications
     match /notifications/{notificationId} {
-      // Users can read their own notifications
-      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Users can read notifications sent to them
+      allow read: if isAuthenticated() && resource.data.receiverId == request.auth.uid;
       
-      // System can create notifications (handled by Cloud Functions or admin SDK)
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      // Allow list queries for user's notifications
+      allow list: if isAuthenticated();
       
-      // Users can update their notifications (mark as read, etc.)
+      // Users can create notifications for others (sender creates notification for receiver)
+      allow create: if isAuthenticated() && 
+                      request.resource.data.senderId == request.auth.uid;
+      
+      // Users can update their own notifications (mark as read, etc.)
       allow update: if isAuthenticated() && 
-                      resource.data.userId == request.auth.uid &&
-                      request.resource.data.userId == request.auth.uid;
+                      resource.data.receiverId == request.auth.uid &&
+                      request.resource.data.receiverId == request.auth.uid;
       
       // Users can delete their own notifications
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.receiverId == request.auth.uid;
     }
   }
 }

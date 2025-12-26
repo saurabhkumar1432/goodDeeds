@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import com.browniepoints.app.data.service.InAppNotificationManager
 import com.browniepoints.app.data.service.NotificationPermissionHelper
+import com.browniepoints.app.data.service.NotificationSoundService
 import com.browniepoints.app.presentation.navigation.BrowniePointsNavigation
 import com.browniepoints.app.presentation.ui.theme.BrowniePointsAppTheme
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -22,11 +26,22 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var googleSignInClient: GoogleSignInClient
     
+    @Inject
+    lateinit var notificationSoundService: NotificationSoundService
+    
+    @Inject
+    lateinit var inAppNotificationManager: InAppNotificationManager
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        Log.d("MainActivity", "🎵 onCreate - Setting up notification system")
+        
         // Request notification permission for Android 13+
         requestNotificationPermissionIfNeeded()
+        
+        // Set up notification alert listener for sounds and vibrations
+        setupNotificationAlertListener()
         
         setContent {
             BrowniePointsAppTheme {
@@ -40,6 +55,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+    
+    /**
+     * Sets up listener for notification alerts to play sounds and vibrations
+     */
+    private fun setupNotificationAlertListener() {
+        Log.d("MainActivity", "🔔 Setting up notification alert listener")
+        lifecycleScope.launch {
+            inAppNotificationManager.notificationAlerts.collect { alert ->
+                Log.d("MainActivity", "💝 Received notification alert for: ${alert.type}")
+                Log.d("MainActivity", "🔊 Vibrate: ${alert.shouldVibrate}, Sound: ${alert.shouldPlaySound}")
+                notificationSoundService.playNotificationAlert(alert)
+                Log.d("MainActivity", "✅ Notification alert played")
+            }
+        }
+        Log.d("MainActivity", "✅ Notification alert listener set up successfully")
     }
     
     /**
@@ -73,5 +104,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        // Clean up notification sound service resources
+        notificationSoundService.cleanup()
     }
 }

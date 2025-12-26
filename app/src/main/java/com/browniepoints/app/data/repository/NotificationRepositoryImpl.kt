@@ -42,7 +42,11 @@ class NotificationRepositoryImpl @Inject constructor(
         data: Map<String, String>
     ): Result<Unit> {
         return try {
-            Log.d(TAG, "Sending notification to user: $receiverId")
+            Log.d(TAG, "=================================================")
+            Log.d(TAG, "📱 Preparing notification for user: $receiverId")
+            Log.d(TAG, "Title: $title")
+            Log.d(TAG, "Message: $message")
+            Log.d(TAG, "Data: $data")
             
             // Get the receiver's FCM token from Firestore
             val userDoc = firestore.collection(USERS_COLLECTION)
@@ -53,19 +57,26 @@ class NotificationRepositoryImpl @Inject constructor(
             val fcmToken = userDoc.getString("fcmToken")
             
             if (fcmToken.isNullOrBlank()) {
-                Log.w(TAG, "No FCM token found for user: $receiverId")
+                Log.w(TAG, "⚠️ No FCM token found for user: $receiverId")
+                Log.w(TAG, "User may not have logged in yet or notifications are disabled")
+                Log.d(TAG, "=================================================")
                 return Result.failure(Exception("No FCM token found for user"))
             }
             
-            // Note: For actual push notifications, we would need a server-side implementation
-            // or Cloud Functions to send FCM messages. For now, we'll log the notification
-            // and return success to indicate the token retrieval worked.
-            Log.d(TAG, "Would send notification to token: $fcmToken")
-            Log.d(TAG, "Title: $title, Message: $message, Data: $data")
+            Log.d(TAG, "✅ FCM token found: ${fcmToken.take(20)}...")
+            Log.d(TAG, "📝 NOTE: Push notifications require Firebase Cloud Functions (Blaze plan)")
+            Log.d(TAG, "📝 In-app notifications will work when user opens the app")
+            Log.d(TAG, "📝 To enable push notifications:")
+            Log.d(TAG, "   1. Upgrade to Firebase Blaze plan")
+            Log.d(TAG, "   2. Deploy Cloud Functions: firebase deploy --only functions")
+            Log.d(TAG, "=================================================")
             
+            // Return success - in-app notification was created in Firestore
+            // It will be received when the user opens the app
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to send notification to user: $receiverId", e)
+            Log.e(TAG, "❌ Exception while preparing notification for user: $receiverId", e)
+            Log.d(TAG, "=================================================")
             Result.failure(e)
         }
     }
